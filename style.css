@@ -1,1 +1,173 @@
 
+// Initial flashcards
+let flashcards = [
+    {
+        question: "What is HTML?",
+        answer: "HTML stands for HyperText Markup Language. It is used to create the structure of web pages."
+    },
+    {
+        question: "What is CSS?",
+        answer: "CSS stands for Cascading Style Sheets. It is used to style web pages."
+    },
+    {
+        question: "What is JavaScript?",
+        answer: "JavaScript is a programming language used to make websites interactive."
+    }
+];
+
+let currentIndex = 0;
+let showingAnswer = false;
+
+// Get HTML elements
+const cardLabel = document.getElementById("card-label");
+const cardContent = document.getElementById("card-content");
+const cardCount = document.getElementById("card-count");
+
+const showAnswerBtn = document.getElementById("show-answer");
+const prevBtn = document.getElementById("prev-btn");
+const nextBtn = document.getElementById("next-btn");
+
+const questionInput = document.getElementById("question-input");
+const answerInput = document.getElementById("answer-input");
+
+const addBtn = document.getElementById("add-btn");
+const editBtn = document.getElementById("edit-btn");
+const deleteBtn = document.getElementById("delete-btn");
+
+const message = document.getElementById("message");
+
+// Display flashcard
+function displayCard() {
+    if (flashcards.length === 0) {
+        cardLabel.textContent = "No Flashcards";
+        cardContent.textContent = "Add a new flashcard below!";
+        cardCount.textContent = "0 cards";
+        showAnswerBtn.disabled = true;
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        showAnswerBtn.textContent = "Show Answer";
+        return;
+    }
+
+    const card = flashcards[currentIndex];
+
+    cardLabel.textContent = showingAnswer ? "Answer" : "Question";
+
+    cardContent.textContent = showingAnswer
+        ? card.answer
+        : card.question;
+
+    cardCount.textContent =
+        `Card ${currentIndex + 1} of ${flashcards.length}`;
+
+    showAnswerBtn.disabled = false;
+    showAnswerBtn.textContent = showingAnswer
+        ? "Show Question"
+        : "Show Answer";
+
+    prevBtn.disabled = currentIndex === 0;
+    nextBtn.disabled = currentIndex === flashcards.length - 1;
+
+    questionInput.value = "";
+    answerInput.value = "";
+}
+
+// Show or hide answer
+showAnswerBtn.addEventListener("click", function() {
+    if (flashcards.length === 0) return;
+
+    showingAnswer = !showingAnswer;
+    displayCard();
+});
+
+// Previous card
+prevBtn.addEventListener("click", function() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        showingAnswer = false;
+        displayCard();
+    }
+});
+
+// Next card
+nextBtn.addEventListener("click", function() {
+    if (currentIndex < flashcards.length - 1) {
+        currentIndex++;
+        showingAnswer = false;
+        displayCard();
+    }
+});
+
+// Add new flashcard
+addBtn.addEventListener("click", function() {
+    const question = questionInput.value.trim();
+    const answer = answerInput.value.trim();
+
+    if (question === "" || answer === "") {
+        message.textContent = "Please enter both question and answer!";
+        return;
+    }
+
+    flashcards.push({
+        question: question,
+        answer: answer
+    });
+
+    currentIndex = flashcards.length - 1;
+    showingAnswer = false;
+
+    message.textContent = "Flashcard added successfully!";
+
+    displayCard();
+});
+
+// Edit current flashcard
+editBtn.addEventListener("click", function() {
+    if (flashcards.length === 0) {
+        message.textContent = "No flashcard available to edit!";
+        return;
+    }
+
+    const question = questionInput.value.trim();
+    const answer = answerInput.value.trim();
+
+    if (question === "" || answer === "") {
+        message.textContent = "Enter both question and answer to edit!";
+        return;
+    }
+
+    flashcards[currentIndex] = {
+        question: question,
+        answer: answer
+    };
+
+    showingAnswer = false;
+
+    message.textContent = "Flashcard updated successfully!";
+
+    displayCard();
+});
+
+// Delete current flashcard
+deleteBtn.addEventListener("click", function() {
+    if (flashcards.length === 0) {
+        message.textContent = "No flashcard available to delete!";
+        return;
+    }
+
+    flashcards.splice(currentIndex, 1);
+
+    if (currentIndex >= flashcards.length) {
+        currentIndex = Math.max(0, flashcards.length - 1);
+    }
+
+    showingAnswer = false;
+
+    message.textContent = "Flashcard deleted successfully!";
+
+    displayCard();
+});
+
+// Load first flashcard
+displayCard();
+
